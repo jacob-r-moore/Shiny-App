@@ -1,0 +1,50 @@
+---
+title: "ADS 506 — Week 5 Submission: Storytelling with Shiny"
+author: "Jacob Moore"
+date: today
+format:
+  pdf:
+    toc: false
+    geometry: ["margin=0.8in"]
+    fontsize: 10pt
+    colorlinks: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Part I — Links and Description
+
+-   **Deployed Shiny App URL:** <https://YOUR-ACCOUNT.shinyapps.io/wine-forecast-lab/>
+-   **Code URL (GitHub):** <https://github.com/jacob-r-moore/REPO-NAME>
+
+**App description:** *Australian Wine Forecast Lab* lets a user pick one or more wine varietals and a date range, split the history into training and validation windows, and compare automatically specified TSLM, ETS and ARIMA models side by side. The sidebar drives everything: choose varietals, set the date range, slide *Training ends* to set the split, and set the forecast horizon. **Explore** shows the data and its seasonality, **Models & Accuracy** shows what each model is and how well it forecast the held-out months, and **Forecasts** shows the competing forecasts with prediction intervals.
+
+**App features:**
+
+-   **Required:** monthly `tsibble` keyed by `Varietal`; varietal and date-range controls; overview time plot with the validation window shaded; TSLM, ETS and ARIMA fit per varietal with a user-set train/validation split and forecast horizon; model-spec table with ETS form and ARIMA orders; RMSE/MAE/MAPE/MASE reported separately for training and validation; forecast plots with 80% and 95% prediction intervals and a clear legend.
+-   **Additional:** plain-language reading of every model spec (e.g., "damped trend; seasonal swings that scale with the level") plus smoothing weights and ARIMA coefficients; a ★ and summary card for the lowest-validation-RMSE model per varietal; optional log transform and seasonal-naive benchmark; STL decomposition, seasonal profile, and trend/seasonal-strength table; future forecasts refit on the full range; tooltips on every input; input checks with friendly messages instead of errors; cached, debounced refits; CSV download of the metrics.
+
+## Part II — Data Story
+
+**Insight.** Sparkling and Red sold about the same volume by 1994 (≈29.6 vs. 28.8 million litres), but they are different businesses. Sparkling's annual total barely moved from 1980 to 1994, yet December sells about **2.4×** an average month and November–December carry roughly a third of the year. Red more than **doubled** (11.6 → 28.8 million litres) with a milder July peak. That difference decides the model: on the 1993–94 validation window **XX** is most accurate for Sparkling and **XX** for Red, so a planner should choose the model per varietal rather than run one model across the portfolio.
+
+![Explore tab. Sparkling is dominated by seasonality (seasonal strength XX) and Red by trend (trend strength XX); shaded area = validation window. **Inputs:** Varietal = Sparkling, Red; Date range = Jan 1980 – Dec 1994; Training ends = Dec 1992.](images/fig1_explore.png){width=95%}
+
+![Forecasts tab, validation view: each panel shows one model's 1993–94 forecast (blue, 80%/95% intervals) against actual sales (black). **Inputs:** as Figure 1, plus Models = TSLM, ETS, ARIMA; Horizon = 12; Log transform = off.](images/fig2_validation.png){width=95%}
+
+: Model specifications and accuracy (Models & Accuracy tab; same inputs as Figure 2). RMSE in thousand litres. {#tbl-acc}
+
+| Varietal  | Model | Specification (training fit)   | Train RMSE | Val. RMSE | Val. MAPE |
+|-----------|-------|--------------------------------|-----------:|----------:|----------:|
+| Sparkling | TSLM  | trend() + season()             |         XX |        XX |      XX % |
+| Sparkling | ETS   | ETS(X,X,X)                     |         XX |        XX |      XX % |
+| Sparkling | ARIMA | ARIMA(p,d,q)(P,D,Q)[12]        |         XX |        XX |      XX % |
+| Red       | TSLM  | trend() + season()             |         XX |        XX |      XX % |
+| Red       | ETS   | ETS(X,X,X)                     |         XX |        XX |      XX % |
+| Red       | ARIMA | ARIMA(p,d,q)(P,D,Q)[12]        |         XX |        XX |      XX % |
+
+**Why it matters.** For Sparkling, the cost of a bad forecast is concentrated in two months: under-forecasting December means stock-outs in the highest-margin window of the year, so the model has to capture a seasonal swing that grows with the level. For Red, the risk is the trend: a model that under-weights growth will under-supply every month. Note also that training error alone would mislead: XX fits the training data best for XX but is not the best on validation (Table 1).
+
+**Reproduce.** (1) Open the app URL above. (2) In the sidebar set Varietal = Sparkling and Red, Date range = Jan 1980 – Dec 1994, Training ends = Dec 1992, Horizon = 12, Models = TSLM, ETS, ARIMA, Log transform off. (3) Figure 1 = **Explore** tab; Table 1 = **Models & Accuracy** tab; Figure 2 = **Forecasts** tab, top card.
