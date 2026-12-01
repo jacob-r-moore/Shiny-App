@@ -160,6 +160,7 @@ forecast_plot <- function(pi, actual, boundary = NULL, title = NULL) {
 ui <- page_navbar(
   title = "Australian Wine Forecast Lab",
   theme = bs_theme(version = 5, bootswatch = "flatly"),
+  fillable = FALSE,   # let cards grow to their plot/table height (page scrolls)
   sidebar = sidebar(
     width = 310,
     selectInput("varietal",
@@ -370,10 +371,11 @@ server <- function(input, output, session) {
     df <- filtered() |> as_tibble() |>
       mutate(Year = as.integer(format(as.Date(Month), "%Y")),
              Mon  = factor(month.abb[as.integer(format(as.Date(Month), "%m"))], levels = month.abb))
-    ggplot(df, aes(Mon, Sales, group = Year, colour = Year)) +
+    ggplot(df, aes(Mon, Sales, group = Year, colour = factor(Year))) +
       geom_line(alpha = 0.8) +
       facet_wrap(~Varietal, scales = "free_y", ncol = 2) +
-      scale_colour_viridis_c() +
+      scale_colour_viridis_d(name = "Year") +
+      guides(colour = guide_legend(ncol = 1)) +
       labs(x = NULL, y = "Sales (thousand litres)") +
       theme_minimal(base_size = 13) + theme(strip.text = element_text(face = "bold"))
   }, height = function() 230 * ceiling(n_var() / 2) + 60)
