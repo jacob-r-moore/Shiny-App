@@ -12,6 +12,7 @@ library(ggplot2)
 library(tsibble)
 library(fable)      # also attaches fabletools
 library(feasts)
+library(urca)      # used by ARIMA() unit-root tests; listed so shinyapps.io installs it
 library(DT)
 
 # ---- Data ------------------------------------------------------------------
