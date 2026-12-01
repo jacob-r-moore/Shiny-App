@@ -29,4 +29,4 @@ rsconnect::deployApp(appName = "wine-forecast-lab")
 Header whitespace is trimmed. Rose is missing Jul–Aug 1994 (`*`); those months are linearly interpolated so ETS/STL can run.
 
 ## LLM use
-UI and helper boilerplate drafted with Claude (Anthropic); reviewed, tested and edited by the author.
+UI and helper boilerplate drafted with Claude; reviewed, tested and edited by the author.
